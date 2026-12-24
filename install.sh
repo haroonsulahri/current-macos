@@ -17,7 +17,7 @@ apps="$HOME/Applications"
 target="$apps/Current.app"
 for existing in "$target" /Applications/Current.app; do
   if [[ -e "$existing" || -L "$existing" ]]; then
-    fail "Current already exists at $existing. It was left untouched. To upgrade, quit Current and move the old copy to a backup folder first."
+    fail "Current already exists at $existing. It was left untouched. To upgrade, quit Current and compress the old app for backup, then move it to Trash."
   fi
 done
 
@@ -38,6 +38,11 @@ cp -R Sources "$work/"
 print '2/3  Building Current locally. This may take a few minutes…'
 /bin/zsh -f "$work/build.sh" || fail "Build failed. Check the messages above. No app was installed."
 print '3/3  Verifying and installing Current…'
+# Tagged 1.0.0 setup kits build a loose bundle in this hidden directory.
+# Newer checkouts publish a ZIP so ordinary builds cannot appear as apps.
+if [[ -f "$work/dist/Current.app.zip" ]]; then
+  ditto -xk "$work/dist/Current.app.zip" "$work/dist"
+fi
 app="$work/dist/Current.app"
 codesign --verify --deep --strict "$app"
 [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == com.haroone.current ]] ||

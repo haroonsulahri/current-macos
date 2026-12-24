@@ -27,6 +27,8 @@ import Foundation
         publicKey: key)
     }
     try update.install(over: target, current: "0.0.0", publicKey: key)
+    let remaining = try fm.contentsOfDirectory(atPath: dir.path)
+    precondition(remaining == ["Current.app"], "Update left extra files beside Current")
     guard fm.isExecutableFile(atPath: target.appendingPathComponent("Contents/MacOS/Current").path)
     else { throw UpdateError.invalid }
     do {

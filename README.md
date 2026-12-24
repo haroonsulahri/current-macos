@@ -30,13 +30,15 @@ Requires macOS 26 or later and Apple Command Line Tools with the macOS 26 SDK or
 
 **Missing developer tools?** Run `xcode-select --install`, finish Apple’s installer and repeat step 2. If you saved the folder elsewhere, type `/bin/zsh -f ` with a trailing space, drag `install.sh` into Terminal and press Return.
 
-**Already installed?** Setup never replaces an existing copy. Quit Current and move the previous app to a backup folder before upgrading. To uninstall, quit Current and move the app to the Trash. Use Clear History first to remove stored measurements.
+**Already installed?** Setup never replaces an existing copy. Quit Current, compress the installed app in Finder for a backup, then move the old app to Trash before upgrading. To uninstall, quit Current and move the app to the Trash. Use Clear History first to remove stored measurements.
 
 [SHA-256 checksum](https://github.com/haroonsulahri/current-macos/releases/download/v1.0.0/Current-1.0.0-Setup.zip.sha256) · [Full source](https://github.com/haroonsulahri/current-macos/tree/v1.0.0)
 
 ### Manual build
 
-To build without the setup script, extract the [complete source ZIP](https://github.com/haroonsulahri/current-macos/archive/refs/tags/v1.0.0.zip). Open Terminal in the extracted folder, run `./build.sh` and copy `dist/Current.app` to Applications. Automatic updates only apply to future releases with verified binary packages. See [packaging](Packaging/README.md) for details.
+To build without the setup script, use a checkout of this branch and run `./build.sh`. Move `dist/Current.app.zip` to your Applications folder and expand it there after removing any previous installation. Automatic updates only apply to future releases with verified binary packages. See [packaging](Packaging/README.md) for details.
+
+Keep build and backup copies zipped. Extracting an extra `.app` in another folder can create a second Spotlight result.
 
 ## Tour
 

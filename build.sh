@@ -2,7 +2,7 @@
 set -eu
 cd "${0:A:h}"
 mkdir -p dist
-stage=$(mktemp -d "$PWD/dist/stage.XXXXXX")
+stage=$(mktemp -d "$PWD/dist/.stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 dest="$stage/Current.app"
 mkdir -p "$dest/Contents/"{MacOS,Resources,Helpers} "$stage/Current.iconset"
@@ -33,6 +33,8 @@ codesign "${args[@]}" "$dest/Contents/Helpers/CurrentPauseGuard"
 codesign "${args[@]}" "$dest"
 codesign --verify --strict --deep "$dest"
 plutil -lint "$dest/Contents/Info.plist"
-if [[ -d dist/Current.app ]]; then mv dist/Current.app "$stage/previous.app"; fi
-mv "$dest" dist/Current.app
-echo "Built dist/Current.app"
+# Keep loose app bundles out of Spotlight and Launch Services. Publish only
+# the archive, replacing the previous build after verification succeeds.
+ditto -c -k --keepParent "$dest" "$stage/Current.app.zip"
+mv -f "$stage/Current.app.zip" dist/Current.app.zip
+echo "Built dist/Current.app.zip"

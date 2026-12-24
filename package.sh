@@ -15,9 +15,11 @@ case "$mode" in
   *) echo "Use --local or --developer-id"; exit 2 ;;
 esac
 ./build.sh
-work=$(mktemp -d "$PWD/dist/pkg.XXXXXX")
+work=$(mktemp -d "$PWD/dist/.pkg.XXXXXX")
 trap 'rm -rf "$work"' EXIT
-app="$PWD/dist/Current.app"
+ditto -x -k "$PWD/dist/Current.app.zip" "$work"
+app="$work/Current.app"
+codesign --verify --strict --deep "$app"
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
 release="$PWD/dist/$version"
 mkdir -p "$release" "$work/root"

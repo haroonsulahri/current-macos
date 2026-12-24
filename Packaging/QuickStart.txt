@@ -18,7 +18,7 @@ If Apple tools are missing, run xcode-select --install and follow the prompt.
 Run step 3 again after installation. You do not need to use sudo.
 
 When setup finishes, open Current from Spotlight or ~/Applications.
-To update, quit Current and move the previous app to a backup folder first.
+To update, quit Current and compress the previous app for backup, then move it to Trash.
 To uninstall, quit Current and move ~/Applications/Current.app to the Trash.
 Clear History inside the app first if you want to remove saved measurements.
 
