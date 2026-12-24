@@ -21,8 +21,11 @@ For the first release, build from source on macOS 26 or later. Use Xcode 26 or n
 ```sh
 ./build.sh
 mkdir -p "$HOME/Applications"
-cp -Rn dist/Current.app "$HOME/Applications/"
-open "$HOME/Applications/Current.app"
+if [ -e "$HOME/Applications/Current.app" ]; then
+  echo "Current is already installed. See the upgrade instructions below."
+else
+  ditto dist/Current.app "$HOME/Applications/Current.app" && open "$HOME/Applications/Current.app"
+fi
 ```
 
 For an upgrade, quit Current and move the old app out of Applications before copying. The build script creates a locally signed app for your Mac’s architecture. Version 1.0.0 is a source release. Automatic updates only apply to future releases with verified binary packages. See [packaging](Packaging/README.md) for distribution requirements.

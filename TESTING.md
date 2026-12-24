@@ -19,8 +19,8 @@ The first benchmark samples as quickly as possible. The second spaces samples th
 
 The integration suite creates disposable child processes for control tests. It also covers battery estimates and cycle boundaries, sensor filtering, history recovery, alert cooldowns, project grouping and signed update validation. The release harness installs into a temporary folder. See [Packaging](Packaging/README.md).
 
-The endurance harness replays 34,560 samples with 1,000 synthetic tasks across 48 simulated hours. On an M5 Pro the sampled footprint ranged from 9 to 10 MiB. This is a headless simulation, not a measurement of the full desktop app or battery life.
+The endurance harness replays 34,560 samples with 1,000 synthetic tasks across 48 simulated hours. In two runs on an M5 Pro, sampled process footprints ranged from 12–27 MiB and 8–9 MiB. The harness checks retained samples and history limits. Memory allocation varies between runs. Measure the full desktop app and battery life separately.
 
 ## Remaining release gates
 
-Before public distribution, verify Developer ID signing and notarization, test login after a real logout or restart, run a multi-day GUI soak and a controlled battery comparison, and validate on additional Mac models and supported macOS versions. Test unsupported sensor states without assigning unsupported temperature labels. See the [release guide](Packaging/README.md).
+Before distributing prebuilt apps, verify Developer ID signing and notarization, test login after a real logout or restart, run a multi-day GUI soak and a controlled battery comparison, and validate on additional Mac models and supported macOS versions. Test unsupported sensor states without assigning unsupported temperature labels. See the [release guide](Packaging/README.md).
