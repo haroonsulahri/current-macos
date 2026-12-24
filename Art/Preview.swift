@@ -79,6 +79,22 @@ import SwiftUI
     try render(Dashboard(m: model).frame(width: 1160, height: 760), "Diagnostics", dark: false)
     model.scope = 7
     try render(Dashboard(m: model).frame(width: 1160, height: 730), "Alerts", dark: false)
+
+    model.scope = 0
+    model.data.jobs = []
+    let apps = ["Safari", "Photos", "Mail", "Music", "Messages", "Notes", "Finder", "Calendar"]
+    for (i, appName) in apps.enumerated() {
+      let directory = i == 0 ? "/Applications" : i == 6 ? "/System/Library/CoreServices" : "/System/Applications"
+      model.data.jobs.append(
+        Job(
+          pid: Int32(1200 + 51 * i), parent: 1, uid: getuid(), nice: 0, state: "S",
+          cpu: [8.4, 3.2, 1.8, 1.4, 0.9, 0.6, 0.2, 0.1][i],
+          ram: Double([1536, 814, 427, 312, 268, 196, 124, 91][i]) * 1_048_576,
+          path: "\(directory)/\(appName).app/Contents/MacOS/\(appName)", start: 1, project: "",
+          ports: [], vm: "", down: Double(8 - i) * 8200, up: Double(8 - i) * 450,
+          power: 0.91 / Double(i + 1)))
+    }
+    try render(Dashboard(m: model).frame(width: 1160, height: 730), "Overview", dark: false)
   }
 
   @MainActor static func render<V: View>(_ content: V, _ name: String, dark: Bool) throws {

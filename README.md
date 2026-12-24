@@ -1,14 +1,16 @@
 <div align="center">
   <img src="Art/Current.png" alt="" width="100">
   <h1>Current for Mac</h1>
-  <p><strong>Find the app, helper or local server keeping your Mac busy.</strong></p>
+  <p><strong>See what’s running on your Mac and what it’s using, all in one place.</strong></p>
   <p>macOS 26+ &nbsp; · &nbsp; Native SwiftUI &nbsp; · &nbsp; No third-party dependencies &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
   <p><a href="https://haroone.com/apps/current">Website</a> &nbsp; · &nbsp; <a href="https://github.com/haroonsulahri/current-macos/releases/tag/v1.0.0">Release 1.0.0</a> &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#tour">Tour</a> &nbsp; · &nbsp; <a href="SECURITY.md">Privacy &amp; safety</a> &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
 
-![Current showing eight sample services, ports and resource use](Art/Dashboard.png)
+![All tasks in Current, showing CPU, memory, network activity and battery alongside sample apps including Safari, Photos and Mail](Art/Overview.png)
 
-Current brings CPU, memory, network activity, battery use and temperature into one Mac window. Open the menu bar for a quick check, or follow a spike down to a project, an app and its helper processes.
+Current is a free, open-source system monitor for Mac. Check **CPU, memory, network activity, battery and temperature** from one app. Get a quick overview in the menu bar, then open Current to see which apps and background tasks are using the most resources.
+
+Look back at recent activity or turn on alerts for sustained heavy use, low battery and heat. Your history stays on your Mac.
 
 ## Installation
 
@@ -38,11 +40,14 @@ To build without the setup script, extract the [complete source ZIP](https://git
 
 | Start with a question | Where to look |
 | --- | --- |
+| What’s slowing down my Mac? | Open **All tasks** and sort by CPU or memory to see what’s using the most right now. |
+| Which apps are sending or receiving data? | Open **Network activity** and compare download and upload rates. |
 | Why does one app have so many processes? | **App groups** combines helpers and shows their individual contributions. Shared memory can appear in more than one process. |
-| Who is using port 5173? | **Local servers** searches by port, project, name or PID. Open a task to check its path and parent. |
 | When did the spike begin? | **History** keeps 24 hours of minute averages and peaks. **Task history** keeps up to five minutes in memory. |
 | How long will this charge last? | **Battery health** shows estimated empty or full time when macOS supplies one, plus session and cycle averages. |
 | Is heat slowing my Mac? | **Heat** shows macOS thermal pressure. Optional sensors vary by model. **Alerts** can flag heat, low charge and sustained load. |
+
+**For developers** · Use [Local servers](Art/Dashboard.png) to find a process by port, project, name or PID. Open it to check the folder and parent process.
 
 | App groups | Recent activity |
 | --- | --- |
