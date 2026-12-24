@@ -1,0 +1,25 @@
+CURRENT FOR MAC  •  1.0.0
+https://github.com/haroonsulahri/current-macos
+
+This small kit contains the source files needed to build Current. It needs
+macOS 26 or later and Apple Command Line Tools with the macOS 26 SDK or newer.
+Tested on Apple silicon. No GitHub account or Homebrew required.
+
+1. Keep the extracted Current-1.0.0 folder in Downloads.
+2. Open Terminal with Spotlight (Command-Space, then type Terminal).
+3. Paste the following line and press Return.
+
+   /bin/zsh -f ~/Downloads/Current-1.0.0/install.sh
+
+If you saved it elsewhere, type /bin/zsh -f followed by a space, then drag
+install.sh into Terminal and press Return. Review the scripts before running.
+
+If Apple tools are missing, run xcode-select --install and follow the prompt.
+Run step 3 again after installation. You do not need to use sudo.
+
+When setup finishes, open Current from Spotlight or ~/Applications.
+To update, quit Current and move the previous app to a backup folder first.
+To uninstall, quit Current and move ~/Applications/Current.app to the Trash.
+Clear History inside the app first if you want to remove saved measurements.
+
+This build is locally signed. Do not disable Gatekeeper or other protections.

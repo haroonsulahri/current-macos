@@ -12,23 +12,27 @@ Current brings CPU, memory, network activity, battery use and temperature into o
 
 ## Installation
 
-For the first release, build from source on macOS 26 or later. Use Xcode 26 or newer, or compatible Apple Command Line Tools with the macOS 26 SDK. Apple silicon is the tested target. No GitHub account, package manager or administrator access is needed to run the app.
+**[Download Current 1.0.0 Setup ZIP · 47 KB](https://github.com/haroonsulahri/current-macos/releases/download/v1.0.0/Current-1.0.0-Setup.zip)**
 
-1. Download and extract the [1.0.0 source ZIP](https://github.com/haroonsulahri/current-macos/archive/refs/tags/v1.0.0.zip), or clone this repository.
-2. Open Terminal in the extracted folder containing `build.sh`.
-3. Build the app and copy it to your personal Applications folder.
+Requires macOS 26 or later and Apple Command Line Tools with the macOS 26 SDK or newer. Tested on Apple silicon. This kit builds the app locally. It includes the release source needed for the build and a [setup script](https://github.com/haroonsulahri/current-macos/blob/main/install.sh). No Homebrew, GitHub account or sudo required.
+
+1. Unzip **Current-1.0.0-Setup.zip** in Downloads. Keep the folder named `Current-1.0.0`.
+2. Open Terminal with Spotlight. Paste the line below and press Return.
+3. When setup finishes, open **Current** from Spotlight or `~/Applications`.
 
 ```sh
-./build.sh
-mkdir -p "$HOME/Applications"
-if [ -e "$HOME/Applications/Current.app" ]; then
-  echo "Current is already installed. See the upgrade instructions below."
-else
-  ditto dist/Current.app "$HOME/Applications/Current.app" && open "$HOME/Applications/Current.app"
-fi
+/bin/zsh -f ~/Downloads/Current-1.0.0/install.sh
 ```
 
-For an upgrade, quit Current and move the old app out of Applications before copying. The build script creates a locally signed app for your Mac’s architecture. Version 1.0.0 is a source release. Automatic updates only apply to future releases with verified binary packages. See [packaging](Packaging/README.md) for distribution requirements.
+**Missing developer tools?** Run `xcode-select --install`, finish Apple’s installer and repeat step 2. If you saved the folder elsewhere, type `/bin/zsh -f ` with a trailing space, drag `install.sh` into Terminal and press Return.
+
+**Already installed?** Setup never replaces an existing copy. Quit Current and move the previous app to a backup folder before upgrading. To uninstall, quit Current and move the app to the Trash. Use Clear History first to remove stored measurements.
+
+[SHA-256 checksum](https://github.com/haroonsulahri/current-macos/releases/download/v1.0.0/Current-1.0.0-Setup.zip.sha256) · [Full source](https://github.com/haroonsulahri/current-macos/tree/v1.0.0)
+
+### Manual build
+
+To build without the setup script, extract the [complete source ZIP](https://github.com/haroonsulahri/current-macos/archive/refs/tags/v1.0.0.zip). Open Terminal in the extracted folder, run `./build.sh` and copy `dist/Current.app` to Applications. Automatic updates only apply to future releases with verified binary packages. See [packaging](Packaging/README.md) for details.
 
 ## Tour
 
