@@ -6,7 +6,7 @@
   <p><a href="https://haroone.com/apps/current">Website</a> &nbsp; · &nbsp; <a href="https://github.com/haroonsulahri/current-macos/releases/tag/v1.0.0">Release 1.0.0</a> &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#tour">Tour</a> &nbsp; · &nbsp; <a href="SECURITY.md">Privacy &amp; safety</a> &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
 
-**[Watch the 30-second tour](https://raw.githubusercontent.com/haroonsulahri/current-macos/main/Art/Current-Demo.mp4)** · [Download the captioned MP4](https://github.com/haroonsulahri/current-macos/raw/refs/heads/main/Art/Current-Demo.mp4?download=1) · Illustrated with sample data
+**[Watch the 30-second tour](https://haroone.com/apps/current)** · [Download the captioned MP4](https://github.com/haroonsulahri/current-macos/raw/refs/heads/main/Art/Current-Demo.mp4?download=1) · Illustrated with sample data
 
 ![All tasks in Current, showing CPU, memory, network activity and battery alongside sample apps including Safari, Photos and Mail](Art/Overview.png)
 
