@@ -109,7 +109,33 @@ struct Job: Identifiable {
     return parts.joined(separator: "  ·  ")
   }
 }
+// APFS shares space between volumes. Count all space unavailable to the
+// startup data volume as used, without scanning files or counting purgeable space as free.
+struct StorageUsage: Equatable {
+  let total: Int
+  let available: Int
+  var used: Int { total - available }
+  var fraction: Double { Double(used) / Double(total) }
+
+  init?(total: Int, available: Int) {
+    guard total > 0, (0...total).contains(available) else { return nil }
+    self.total = total
+    self.available = available
+  }
+
+  static func read() -> Self? {
+    let volume = URL(fileURLWithPath: "/System/Volumes/Data", isDirectory: true)
+    guard let info = try? volume.resourceValues(forKeys: [
+      .volumeTotalCapacityKey, .volumeAvailableCapacityKey
+    ]), let total = info.volumeTotalCapacity, let free = info.volumeAvailableCapacity
+    else { return nil }
+    return Self(total: total, available: free)
+  }
+}
+
 struct Reading {
+  var storage: StorageUsage?
+  var transfers = [String: Transfer]()
   var health = Health()
   var heat = HeatReading()
   var discharge: Double?, hot = false, estimate = "", batteryETA = ""
@@ -126,9 +152,10 @@ class Sampler {
   private var previousWall = Date.distantPast
   var lastPorts = Date.distantPast
   var identities = [Int32: UInt64]()
-  func sample(external: Bool = true, economical: Bool = false) -> Reading {
+  func sample(external: Bool = true, economical: Bool = false, track: Bool = false) -> Reading {
     var out = Reading()
     out.external = external
+    out.storage = StorageUsage.read()
     if lastExternal != external || out.sampled.timeIntervalSince(previousWall) > 30 {
       previous.removeAll()
       time = 0
@@ -246,6 +273,14 @@ class Sampler {
           j.up = (pair.1 - old.1) / dt
           out.down += j.down!
           out.up += j.up!
+          if track && external && (pair.0 > old.0 || pair.1 > old.1) {
+            let name: String
+            if let range = j.path.range(of: ".app/") {
+              name = (String(j.path[..<range.lowerBound]) as NSString).lastPathComponent
+            } else { name = j.name }
+            out.transfers[String(name.prefix(128)), default: Transfer()].add(
+              Transfer(received: pair.0 - old.0, sent: pair.1 - old.1))
+          }
         }
         if old.2 >= 0 && energy >= old.2 { j.power = (energy - old.2) / dt / 1e9 }
       }

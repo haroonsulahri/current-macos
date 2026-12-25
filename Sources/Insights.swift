@@ -144,6 +144,40 @@ final class Insights: ObservableObject {
   private let url: URL?
   private let writer = DispatchQueue(label: "Current.history", qos: .utility)
   var timeline = Timeline(), detector = Detector()
+  private(set) var traffic = TrafficBook()
+  @Published var trafficIssue = ""
+  @Published var trackTraffic = false {
+    didSet {
+      if url == Insights.location { UserDefaults.standard.set(trackTraffic, forKey: "trackTraffic") }
+      if !trackTraffic { saveTraffic() }
+    }
+  }
+  private var trafficURL: URL? { url?.appendingPathExtension("traffic") }
+  private var unreadableTraffic = false
+  private func saveTraffic() {
+    guard !unreadableTraffic else { return }
+    guard let file = trafficURL else { return }
+    let snapshot = traffic
+    writer.async {
+      do {
+        if snapshot.days.isEmpty {
+          if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+        } else {
+          try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+          try JSONEncoder().encode(snapshot).write(to: file, options: .atomic)
+        }
+      } catch {
+        DispatchQueue.main.async { self.trafficIssue = "Could not update saved internet totals. " + error.localizedDescription }
+      }
+    }
+  }
+  func clearTraffic() {
+    unreadableTraffic = false
+    traffic = TrafficBook()
+    trafficIssue = ""
+    saveTraffic()
+    objectWillChange.send()
+  }
   var tasks = TaskSeries()
   // Keep names in memory only. Disk history contains aggregate counters and alerts.
   var peaks = [Int: PeakTask]()
@@ -164,6 +198,18 @@ final class Insights: ObservableObject {
   init(url: URL? = nil) {
     self.url = url
     guard let url else { return }
+    if url == Insights.location { trackTraffic = UserDefaults.standard.bool(forKey: "trackTraffic") }
+    if let file = trafficURL, FileManager.default.fileExists(atPath: file.path) {
+      do {
+        traffic = try JSONDecoder().decode(TrafficBook.self, from: Data(contentsOf: file))
+        let count = traffic.days.count
+        traffic.trim(Date())
+        if traffic.days.count != count { saveTraffic() }
+      } catch {
+        unreadableTraffic = true
+        trafficIssue = "Saved internet totals could not be read. Clear totals to resume saving."
+      }
+    }
     if let data = UserDefaults.standard.data(forKey: "alertLimits"),
       let config = try? JSONDecoder().decode(Limits.self, from: data)
     {
@@ -181,12 +227,18 @@ final class Insights: ObservableObject {
     }
   }
   func record(_ r: Reading) {
+    if trackTraffic { traffic.record(r) }
     tasks.append(r)
     if timeline.batteryUsage == nil { timeline.batteryUsage = BatteryUsage() }
     timeline.batteryUsage?.record(r)
     let minute = Int(r.sampled.timeIntervalSince1970 / 60)
     let fresh = timeline.points.last?.id != minute
     if fresh {
+      if !trackTraffic && !traffic.days.isEmpty {
+        let count = traffic.days.count
+        traffic.trim(r.sampled)
+        if traffic.days.count != count { saveTraffic() }
+      }
       timeline.trim(r.sampled)
       peaks = peaks.filter { $0.key > minute - 1440 && $0.key <= minute }
       if timeline.points.last?.id != minute { timeline.points.append(Minute(id: minute)) }
@@ -207,6 +259,7 @@ final class Insights: ObservableObject {
     objectWillChange.send()
   }
   func clear() {
+    clearTraffic()
     timeline = Timeline()
     peaks.removeAll()
     tasks = TaskSeries()
@@ -216,6 +269,7 @@ final class Insights: ObservableObject {
   }
   func save(flush: Bool = false, clearing: Bool = false) {
     guard let url else { return }
+    if trackTraffic || (!traffic.days.isEmpty && flush) { saveTraffic() }
     let snapshot = timeline
     writer.async {
       do {

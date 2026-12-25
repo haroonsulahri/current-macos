@@ -13,6 +13,8 @@ import Foundation
     reading.charge = "Discharging"
     reading.battery = 85
     reading.netOK = true
+    store.trackTraffic = true
+    reading.transfers = ["Synthetic": Transfer(received: 100, sent: 30)]
     reading.heat = HeatReading(state: "Normal", cpu: [44], gpu: [39], battery: [25], storage: [27])
     var footprints = [Int]()
     for tick in 0..<34560 {
@@ -26,6 +28,8 @@ import Foundation
             && store.peaks.count <= 1440)
       }
     }
+    let total = store.traffic.days.values.reduce(0.0) { $0 + ($1["Synthetic"]?.total ?? 0) }
+    precondition(total == 34560 * 130 && store.traffic.days.count <= 4)
     let saved = try JSONEncoder().encode(store.timeline)
     let loaded = try JSONDecoder().decode(Timeline.self, from: saved)
     precondition(loaded.points.count == 1440 && loaded.events.count == 24)

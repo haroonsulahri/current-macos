@@ -117,7 +117,7 @@ struct HistoryPanel: View {
         Button("Clear", role: .destructive) { store.clear() }
         Button("Cancel", role: .cancel) {}
       } message: {
-        Text("This removes saved measurements, battery summaries and the in-app alert log. Monitoring will continue.")
+        Text("This removes saved measurements, internet totals, battery summaries and the in-app alert log. Monitoring will continue.")
       }
   }
   func plot(_ samples: [Minute]) -> [PlotPoint] {

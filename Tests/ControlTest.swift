@@ -8,7 +8,15 @@ import Foundation
       return
     }
     try checkProduction()
+    try checkFeatures()
     checkBatteryETA()
+    precondition(StorageUsage(total: 0, available: 0) == nil)
+    precondition(StorageUsage(total: 10, available: -1) == nil)
+    precondition(StorageUsage(total: 10, available: 11) == nil)
+    precondition(StorageUsage(total: 10, available: 0)?.fraction == 1)
+    precondition(StorageUsage(total: 10, available: 10)?.fraction == 0)
+    let disk = StorageUsage(total: 100, available: 75)
+    precondition(disk?.used == 25 && disk?.fraction == 0.25)
     try checkBatteryUsage()
     try checkInsights()
     try checkHeat()
@@ -25,6 +33,8 @@ import Foundation
     }
     let s = Sampler()
     let first = s.sample()
+    guard let space = first.storage else { fatalError("Missing startup disk capacity") }
+    print("PASS  Storage: \(space.used) used, \(space.available) available, \(space.total) total bytes")
     precondition(!first.jobs.isEmpty && first.ram > 0 && first.total > 0)
     precondition(first.jobs.first(where: { $0.pid == 1 })?.protected == true)
     precondition(first.jobs.first(where: { $0.pid == getpid() })?.protected == true)
@@ -84,7 +94,15 @@ import Foundation
     model.interval = 5
     model.includeLoopback = true
     model.watched = ["Example/node"]
+    model.menuStorage = true
+    model.menuBattery = true
+    model.menuNetwork = true
     let restored = Model(live: false)
+    restored.data.storage = StorageUsage(total: 100, available: 44)
+    restored.data.battery = 86
+    restored.data.charge = "Discharging"
+    restored.data.netOK = true
+    precondition(["free", "BAT 86%", "↓", "↑"].allSatisfy { restored.menuText.contains($0) })
     precondition(
       restored.interval == 5 && restored.includeLoopback && restored.watched == ["Example/node"])
     model.timer?.invalidate()

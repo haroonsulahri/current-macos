@@ -12,12 +12,12 @@ let blue = Color(red: 0.07, green: 0.46, blue: 0.98)
 
 let scopes = [
   "All tasks", "My processes", "Local servers", "Network activity", "Paused", "Watchlist",
-  "History", "Alerts", "App groups", "Heat", "Diagnostics", "Battery health",
+  "History", "Alerts", "App groups", "Heat", "Smart insights", "Battery health", "Storage analyzer", "Internet usage", "Startup manager",
 ]
 let symbols = [
   "square.grid.2x2", "macwindow", "server.rack", "arrow.up.arrow.down", "pause.circle", "star",
   "clock.arrow.circlepath", "bell", "square.stack.3d.up", "thermometer.medium", "stethoscope",
-  "battery.75percent",
+  "battery.75percent", "internaldrive", "chart.bar", "power",
 ]
 let fields = ["CPU", "Memory", "Download", "Upload", "Power"]
 func score(_ j: Job, _ k: Int) -> Double {
@@ -49,11 +49,23 @@ class Model: ObservableObject {
   @Published var menuHeat = UserDefaults.standard.bool(forKey: "menuHeat") {
     didSet { UserDefaults.standard.set(menuHeat, forKey: "menuHeat") }
   }
+  @Published var menuStorage = UserDefaults.standard.bool(forKey: "menuStorage") {
+    didSet { UserDefaults.standard.set(menuStorage, forKey: "menuStorage") }
+  }
+  @Published var menuBattery = UserDefaults.standard.bool(forKey: "menuBattery") {
+    didSet { UserDefaults.standard.set(menuBattery, forKey: "menuBattery") }
+  }
+  @Published var menuNetwork = UserDefaults.standard.bool(forKey: "menuNetwork") {
+    didSet { UserDefaults.standard.set(menuNetwork, forKey: "menuNetwork") }
+  }
   var menuText: String {
     var words = [String]()
     if menuCPU { words.append("CPU " + String(Int(data.cpu.rounded())) + "%") }
     if menuRAM { words.append(gb(data.ram)) }
     if menuHeat, let t = data.heat.cpu.max() { words.append(String(format: "%.0f°C", t)) }
+    if menuStorage, let disk = data.storage { words.append(Transfer.label(Double(disk.available)) + " free") }
+    if menuBattery, !data.charge.isEmpty { words.append("BAT " + String(Int(data.battery)) + "%") }
+    if menuNetwork, data.netOK { words.append("↓" + rate(data.down) + " ↑" + rate(data.up)) }
     return words.joined(separator: "  ")
   }
   let updates = UpdateCenter()
@@ -128,9 +140,10 @@ class Model: ObservableObject {
     guard !busy else { return }
     busy = true
     let external = !includeLoopback
+    let track = insights.trackTraffic
     let economical = adaptive && actualInterval >= 5
     DispatchQueue.global(qos: .utility).async {
-      let a = self.sampler.sample(external: external, economical: economical)
+      let a = self.sampler.sample(external: external, economical: economical, track: track)
       DispatchQueue.main.async {
         if a.external == self.includeLoopback {
           self.busy = false
@@ -196,6 +209,51 @@ struct Metric: View {
         .regular, in: .rect(cornerRadius: 18))
   }
 }
+struct StorageMeter: View {
+  let usage: StorageUsage?
+  var compact = false
+
+  private func size(_ bytes: Int) -> String {
+    ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .decimal)
+  }
+
+  var body: some View {
+    Group {
+      if let usage {
+        let used = size(usage.used) + " used"
+        let left = size(usage.available) + " available"
+        let bar = ProgressView(value: usage.fraction).progressViewStyle(.linear)
+          .tint(usage.fraction >= 0.9 ? Color.orange : .indigo)
+        if compact {
+          VStack(spacing: 5) {
+            HStack {
+              Text("Storage")
+              Spacer()
+              Text(size(usage.total) + " total").foregroundStyle(.secondary)
+            }
+            bar
+            HStack {
+              Text(used)
+              Spacer()
+              Text(left)
+            }.font(.caption)
+          }
+        } else {
+          HStack(spacing: 12) {
+            Label("Storage", systemImage: "internaldrive").fontWeight(.semibold)
+            Text(used + " of " + size(usage.total)).foregroundStyle(.secondary)
+            bar
+            Text(left).fontWeight(.medium)
+          }.padding(.horizontal, 14).padding(.vertical, 9).glassEffect()
+        }
+      } else {
+        LabeledContent("Storage", value: "Unavailable").foregroundStyle(.secondary)
+      }
+    }.monospacedDigit().accessibilityElement(children: .combine)
+      .help("Startup disk space. macOS may also count space it can reclaim as available.")
+  }
+}
+
 struct Overview: View {
   @ObservedObject var m: Model
   var body: some View {
@@ -439,7 +497,9 @@ struct Dashboard: View {
         Text("Current").font(.system(size: 21, weight: .bold, design: .rounded))
       }.padding(.bottom, 8)
       Text("Activity").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading, 10)
-      ForEach([0, 10, 8, 1, 2, 3, 4, 5, 9, 11, 6, 7], id: \.self) { i in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 3) {
+      ForEach([0, 10, 8, 1, 2, 3, 13, 12, 14, 4, 5, 9, 11, 6, 7], id: \.self) { i in
         Button {
           if i == 7 { m.insights.latest = nil }
           if i == 6 { m.historyMetric = .cpu }
@@ -466,7 +526,8 @@ struct Dashboard: View {
           ).contentShape(Rectangle())
         }.buttonStyle(.plain)
       }
-      Spacer()
+        }
+      }
       VStack(alignment: .leading, spacing: 7) {
         Text("Memory pressure").font(.caption).foregroundStyle(.secondary)
         HStack {
@@ -523,7 +584,13 @@ struct Dashboard: View {
     let count = grouped ? groups.count : rows.count
     HStack(spacing: 0) {
       sidebar
-      if m.scope == 10 || m.scope == 11 {
+      if m.scope == 12 {
+        DiskPanel(usage: m.data.storage)
+      } else if m.scope == 13 {
+        TrafficPanel(model: m, store: m.insights)
+      } else if m.scope == 14 {
+        StartupPanel()
+      } else if m.scope == 10 || m.scope == 11 {
         StatusPanel(model: m, battery: m.scope == 11)
       } else if m.scope == 9 {
         HistoryPanel(store: m.insights, heat: m.data.heat, metric: .cpuHeat)
@@ -558,6 +625,7 @@ struct Dashboard: View {
             }.buttonStyle(.glass).help("Refresh now")
           }
           Overview(m: m)
+          StorageMeter(usage: m.data.storage)
           VStack(spacing: 0) {
             HStack(spacing: 7) {
               Text(grouped ? "App or project" : "Task").frame(
@@ -702,6 +770,7 @@ struct Quick: View {
         }
       }.buttonStyle(.plain)
       LabeledContent("Memory", value: gb(d.ram) + " / " + gb(d.total))
+      StorageMeter(usage: d.storage, compact: true)
       LabeledContent(
         d.external ? "External" : "All traffic",
         value: d.netOK ? "↓ " + rate(d.down) + "  ↑ " + rate(d.up) : "—")

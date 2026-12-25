@@ -14,6 +14,7 @@ import SwiftUI
       down: 2_850_000, up: 189200, battery: 82, charge: "Discharging", watts: "12.4 W out",
       netOK: true)
     model.data.updateBatteryEstimate(from: ["Time to Empty": 305])
+    model.data.storage = StorageUsage(total: 994_600_000_000, available: 718_300_000_000)
     model.data.heat = HeatReading(
       state: "Normal", cpu: [42, 44, 46.2], gpu: [36, 38.1], battery: [25.6, 25.2], storage: [29.4],
       fans: [0, 0])
@@ -77,6 +78,15 @@ import SwiftUI
     try render(Dashboard(m: model).frame(width: 1160, height: 990), "Battery", dark: false)
     model.scope = 10
     try render(Dashboard(m: model).frame(width: 1160, height: 760), "Diagnostics", dark: false)
+    model.insights.trackTraffic = true
+    sample.transfers = [
+      "Safari": Transfer(received: 2_300_000_000, sent: 75_000_000),
+      "Music": Transfer(received: 815_000_000, sent: 2_500_000),
+      "Mail": Transfer(received: 130_000_000, sent: 45_000_000),
+    ]
+    model.insights.record(sample)
+    model.scope = 13
+    try render(Dashboard(m: model).frame(width: 1160, height: 760), "Traffic", dark: true)
     model.scope = 7
     try render(Dashboard(m: model).frame(width: 1160, height: 730), "Alerts", dark: false)
 

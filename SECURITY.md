@@ -8,6 +8,10 @@ The inspector can expose local paths, project names and port numbers. Remove the
 
 Current stores aggregate readings and generic alert descriptions in `~/Library/Application Support/Current/history.json`. The running app prunes chart points and alerts older than 24 hours. Current and previous battery session and cycle summaries can persist longer. Data stays on disk while the app is closed. Use the trash button in History to clear it. No task names or file paths are written to this history. Optional local notifications can appear on your lock screen according to macOS settings. Notification Center manages its own copies.
 
+Internet usage tracking is optional and off by default. When enabled, Current saves daily app or process names and transfer totals in a separate `history.json.traffic` file beside the aggregate history. It retains up to 31 calendar days while running. It combines matching names and groups additional names after 256 per day under Other processes. It does not store destinations or browsing history. Turning tracking off pauses collection. Clear totals or Clear History removes the saved totals.
+
+Storage analyzer reads folder metadata on request. It does not read file contents or save scan results. Startup manager reads a local macOS registration snapshot on request and keeps it in memory. Registration does not establish that a process is running. Use System Settings to confirm the current status.
+
 ## Process controls
 
 Current checks ownership and the recorded process start time before acting. It blocks controls for itself, other users and selected infrastructure. These checks reduce mistakes. They cannot identify every critical process or eliminate every race between checking and sending a signal.

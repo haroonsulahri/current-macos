@@ -3,10 +3,34 @@ import SwiftUI
 
 struct Finding: Identifiable {
   let id: String, symbol: String, detail: String, scope: Int
+  static func context(_ r: Reading, history: [Minute]) -> [Self] {
+    var items = [Self]()
+    if let group = AppGroup.make(r.jobs, query: "", sort: 1, ascending: false).first(where: { $0.id.hasPrefix("app:") }),
+      let bytes = group.values[1], bytes > 0 {
+      items.append(Self(id: group.name + " leads app memory use", symbol: "memorychip",
+        detail: ram(bytes) + " across " + String(group.members.count) + " processes. Shared memory may count twice. " +
+          (r.pressure == "Normal" ? "Pressure is normal, so there’s no need to quit it just to free RAM." : "Check memory pressure before closing anything."),
+        scope: 8))
+    }
+    if r.netOK, let job = r.jobs.max(by: { ($0.down ?? 0) + ($0.up ?? 0) < ($1.down ?? 0) + ($1.up ?? 0) }),
+       (job.down ?? 0) + (job.up ?? 0) > 0 {
+      items.append(Self(id: job.title + " leads network activity", symbol: "network",
+        detail: "Receiving " + rate(job.down ?? 0) + " and sending " + rate(job.up ?? 0) + ". Check for a transfer or sync before quitting.",scope: 3))
+    }
+    let recent = history.suffix(6).filter { r.sampled.timeIntervalSince($0.date) < 300 }
+    if let peak = recent.compactMap({ $0.measures[.cpu]?.peak }).max(), peak >= 60, r.cpu < peak - 25 {
+      items.append(Self(id:"CPU demand has eased",symbol:"chart.xyaxis.line",
+        detail:"The last five minutes peaked at " + fmt(peak) + "%. CPU is now " + fmt(r.cpu) + "%. Check the trend before taking action.",scope:6))
+    }
+    return items
+  }
   static func evaluate(_ r: Reading, limits: Limits) -> [Self] {
     var items = [Self]()
     func add(_ title: String, _ icon: String, _ detail: String, _ scope: Int) {
       items.append(Self(id: title, symbol: icon, detail: detail, scope: scope))
+    }
+    if let disk = r.storage, disk.fraction >= 0.9 {
+      add("Storage is nearly full", "internaldrive", Transfer.label(Double(disk.available)) + " available. Review large folders before moving files.", 12)
     }
     if r.hot {
       add(
@@ -60,7 +84,7 @@ struct StatusPanel: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
         HStack {
-          Text(battery ? "Battery health" : "Diagnostics").font(
+          Text(battery ? "Battery health" : "Smart insights").font(
             .system(size: 25, weight: .bold, design: .rounded))
           Spacer()
           Text(r.sampled, style: .time).foregroundStyle(.secondary)
@@ -126,6 +150,16 @@ struct StatusPanel: View {
           }
         } else {
           Overview(m: model)
+          if !r.jobs.isEmpty && !model.history[0].isEmpty {
+            ForEach(Finding.context(r, history: model.insights.timeline.points)) { item in
+              Button {
+                model.scope = item.scope
+                model.query = ""
+              } label: {
+                box(item.id, item.symbol, item.detail + "  →  " + scopes[item.scope], blue)
+              }.buttonStyle(.plain)
+            }
+          }
           if r.jobs.isEmpty || model.history[0].isEmpty {
             ProgressView("Collecting readings…")
           } else if findings.isEmpty {
@@ -260,6 +294,9 @@ struct PreferencesPanel: View {
         Toggle("CPU usage", isOn: $m.menuCPU)
         Toggle("Memory used", isOn: $m.menuRAM)
         Toggle("CPU temperature", isOn: $m.menuHeat)
+        Toggle("Storage available", isOn: $m.menuStorage)
+        Toggle("Battery percentage", isOn: $m.menuBattery)
+        Toggle("Download and upload speed", isOn: $m.menuNetwork)
         Text(m.menuText.isEmpty ? "Icon only" : m.menuText).monospacedDigit().padding(10)
           .background(.quaternary, in: Capsule())
         Text("Choose fewer readings if space around the camera is limited.").foregroundStyle(

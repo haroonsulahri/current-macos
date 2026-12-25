@@ -40,12 +40,27 @@ To build without the setup script, use a checkout of this branch and run `./buil
 
 Keep build and backup copies zipped. Extracting an extra `.app` in another folder can create a second Spotlight result.
 
+## New in the source build
+
+These features are available when you build this branch. The 1.0.0 setup download still contains the original release.
+
+| Smart insights | Internet usage |
+| --- | --- |
+| [![Resource advice with sample readings](Art/Diagnostics.png)](Art/Diagnostics.png) | [![Daily transfer totals with sample data](Art/Traffic.png)](Art/Traffic.png) |
+
+- **Smart insights** highlights app memory use, busy transfers, recent CPU spikes and low disk space. Select a finding to investigate it.
+- **Storage analyzer** shows used and available startup disk space. Choose a folder to rank its contents or reveal the 30 largest files in Finder. Scans use logical sizes, skip links and stop at 200,000 entries or 10,000 top-level items. Shared and cloud files can differ from actual disk usage.
+- **Internet usage** estimates downloads and uploads by app for today, this week and this month. Tracking is off by default. Totals cover observed external transfers while Current runs, can include LAN and VPN traffic, and pause when localhost is included. Short connections and sleep can leave gaps.
+- **Startup manager** reads a snapshot of login and background registrations on request. Toggle Current directly or open macOS Login Items to review and change other apps.
+- **Preferences** lets you choose CPU, memory, CPU temperature, free storage, battery and transfer speeds for the menu bar. Turn them all off for the icon alone.
+
 ## Tour
 
 | Start with a question | Where to look |
 | --- | --- |
 | What’s slowing down my Mac? | Open **All tasks** and sort by CPU or memory to see what’s using the most right now. |
 | Which apps are sending or receiving data? | Open **Network activity** and compare download and upload rates. |
+| How much storage is left? | The dashboard and menu bar show used, available and total startup disk space. Available space excludes storage macOS may reclaim later. |
 | Why does one app have so many processes? | **App groups** combines helpers and shows their individual contributions. Shared memory can appear in more than one process. |
 | When did the spike begin? | **History** keeps 24 hours of minute averages and peaks. **Task history** keeps up to five minutes in memory. |
 | How long will this charge last? | **Battery health** shows estimated empty or full time when macOS supplies one, plus session and cycle averages. |
