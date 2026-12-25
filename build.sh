@@ -20,8 +20,8 @@ cat > "$dest/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Current</string>
 <key>CFBundleIconFile</key><string>Current</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0.0</string>
-<key>CFBundleVersion</key><string>9</string>
+<key>CFBundleShortVersionString</key><string>2.2.0</string>
+<key>CFBundleVersion</key><string>11</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

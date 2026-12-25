@@ -20,7 +20,7 @@ jobs:
           ./build.sh
           unzip -tq dist/Current.app.zip
           test -z "$(find dist -name '*.app' -print -quit)"
-      - name: Verify the 1.0.0 setup kit in a temporary home
+      - name: Verify the 2.2.0 setup kit in a temporary home
         if: github.repository == 'haroonsulahri/current-macos'
         run: |
           ./Packaging/quick-start.sh

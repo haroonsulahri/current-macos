@@ -8,7 +8,7 @@ import Foundation
     try fm.createDirectory(at: target, withIntermediateDirectories: true)
     defer { try? fm.removeItem(at: dir) }
     let key = try Data(contentsOf: URL(fileURLWithPath: "Packaging/update-public.key"))
-    let version = "1.0.0"
+    let version = "2.2.0"
     let file = URL(fileURLWithPath: "dist/" + version + "/" + VerifiedRelease.file)
     let update: VerifiedRelease
     if CommandLine.arguments.contains("--remote") {

@@ -14,7 +14,7 @@ Provision Developer ID Application and Developer ID Installer identities in the 
 
 ## Source releases
 
-The first release ships as source. GitHub generates ZIP and tar archives from the v1.0.0 tag. The updater skips source-only releases. Use the following binary workflow only once Developer ID signing and notarization have been verified.
+For a source release, run `./Packaging/quick-start.sh` from a clean checkout of the release commit and verify with `./Tests/install.sh`. Attach the setup ZIP and SHA-256 file to the matching tag. The updater skips source-only releases. Use the following binary workflow only once Developer ID signing and notarization have been verified.
 
 ## Verified updates
 

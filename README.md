@@ -3,7 +3,7 @@
   <h1>Current for Mac</h1>
   <p><strong>See what’s running on your Mac and what it’s using, all in one place.</strong></p>
   <p>macOS 26+ &nbsp; · &nbsp; Native SwiftUI &nbsp; · &nbsp; No third-party dependencies &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
-  <p><a href="https://haroone.com/apps/current">Website</a> &nbsp; · &nbsp; <a href="https://github.com/haroonsulahri/current-macos/releases/tag/v1.0.0">Release 1.0.0</a> &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#tour">Tour</a> &nbsp; · &nbsp; <a href="SECURITY.md">Privacy &amp; safety</a> &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
+  <p><a href="https://haroone.com/apps/current">Website</a> &nbsp; · &nbsp; <a href="https://github.com/haroonsulahri/current-macos/releases/tag/v2.2.0">Release 2.2.0</a> &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#tour">Tour</a> &nbsp; · &nbsp; <a href="SECURITY.md">Privacy &amp; safety</a> &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
 
 **[Watch the 30-second tour](https://haroone.com/apps/current)** · [Download the captioned MP4](https://github.com/haroonsulahri/current-macos/raw/refs/heads/main/Art/Current-Demo.mp4?download=1) · Illustrated with sample data
@@ -16,23 +16,23 @@ Look back at recent activity or turn on alerts for sustained heavy use, low batt
 
 ## Installation
 
-**[Download Current 1.0.0 Setup ZIP · 47 KB](https://github.com/haroonsulahri/current-macos/releases/download/v1.0.0/Current-1.0.0-Setup.zip)**
+**[Download Current 2.2.0 Setup ZIP](https://github.com/haroonsulahri/current-macos/releases/download/v2.2.0/Current-2.2.0-Setup.zip)**
 
 Requires macOS 26 or later and Apple Command Line Tools with the macOS 26 SDK or newer. Tested on Apple silicon. This kit builds the app locally. It includes the release source needed for the build and a [setup script](https://github.com/haroonsulahri/current-macos/blob/main/install.sh). No Homebrew, GitHub account or sudo required.
 
-1. Unzip **Current-1.0.0-Setup.zip** in Downloads. Keep the folder named `Current-1.0.0`.
+1. Unzip **Current-2.2.0-Setup.zip** in Downloads. Keep the folder named `Current-2.2.0`.
 2. Open Terminal with Spotlight. Paste the line below and press Return.
 3. When setup finishes, open **Current** from Spotlight or `~/Applications`.
 
 ```sh
-/bin/zsh -f ~/Downloads/Current-1.0.0/install.sh
+/bin/zsh -f ~/Downloads/Current-2.2.0/install.sh
 ```
 
 **Missing developer tools?** Run `xcode-select --install`, finish Apple’s installer and repeat step 2. If you saved the folder elsewhere, type `/bin/zsh -f ` with a trailing space, drag `install.sh` into Terminal and press Return.
 
 **Already installed?** Setup never replaces an existing copy. Quit Current, compress the installed app in Finder for a backup, then move the old app to Trash before upgrading. To uninstall, quit Current and move the app to the Trash. Use Clear History first to remove stored measurements.
 
-[SHA-256 checksum](https://github.com/haroonsulahri/current-macos/releases/download/v1.0.0/Current-1.0.0-Setup.zip.sha256) · [Full source](https://github.com/haroonsulahri/current-macos/tree/v1.0.0)
+[SHA-256 checksum](https://github.com/haroonsulahri/current-macos/releases/download/v2.2.0/Current-2.2.0-Setup.zip.sha256) · [Full source](https://github.com/haroonsulahri/current-macos/tree/v2.2.0)
 
 ### Manual build
 
@@ -40,9 +40,7 @@ To build without the setup script, use a checkout of this branch and run `./buil
 
 Keep build and backup copies zipped. Extracting an extra `.app` in another folder can create a second Spotlight result.
 
-## New in the source build
-
-These features are available when you build this branch. The 1.0.0 setup download still contains the original release.
+## New in 2.2.0
 
 | Smart insights | Internet usage |
 | --- | --- |
