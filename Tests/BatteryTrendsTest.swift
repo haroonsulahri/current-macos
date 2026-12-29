@@ -26,6 +26,8 @@ func checkBatteryTrends() throws {
   read(19)
   for n in stride(from: 21, through: 81, by: 2) { read(Double(n)) }
   precondition(u.history.middleCharges == [1200, 600])
+  precondition(BatteryTrends.chargingMean(u.history.middleCharges) == 900)
+  precondition(BatteryTrends.chargingMean([]) == nil)
   for mode in ["On AC", "Discharging", "", "sleep", "gap", "jump", "reversal"] {
     read(80, "On AC")
     for i in 0...100 {

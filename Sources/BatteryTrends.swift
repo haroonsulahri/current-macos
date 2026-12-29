@@ -19,6 +19,11 @@ struct BatteryTrends: Codable {
     if cycles.count > 30 { cycles.removeFirst() }
   }
 
+  static func chargingMean(_ samples: [Double]) -> Double? {
+    guard !samples.isEmpty else { return nil }
+    return samples.reduce(0.0, +) / Double(samples.count)
+  }
+
   func mean(_ count: Int) -> Double? {
     guard count > 0, cycles.count >= count else { return nil }
     return cycles.suffix(count).reduce(0, +) / Double(count)
@@ -160,6 +165,12 @@ struct BatteryTrendsCard: View {
     }
   }
 
+  private func chargeLabel(_ samples: [Double]) -> String {
+    guard let mean = BatteryTrends.chargingMean(samples) else { return "No full interval yet" }
+    let unit = samples.count == 1 ? "charge" : "charges"
+    return "\(duration(mean)) · \(samples.count) \(unit)"
+  }
+
   var body: some View {
     let data = usage.history
     let count = data.cycles.count
@@ -213,12 +224,7 @@ struct BatteryTrendsCard: View {
       Label("Average charging time", systemImage: "bolt.fill").font(.headline).foregroundStyle(ink)
       values(
         ["20% to 80%", "0% to 100%"],
-        [data.middleCharges, data.fullCharges].map { samples in
-          samples.isEmpty
-            ? "No full interval yet"
-            : duration(samples.reduce(0, +) / Double(samples.count)) + " · \(samples.count) "
-              + (samples.count == 1 ? "charge" : "charges")
-        })
+        [chargeLabel(data.middleCharges), chargeLabel(data.fullCharges)])
       Text(
         "Only uninterrupted, observed ranges count. Sleep, holds and gaps can leave these blank. No need to drain your Mac to zero."
       )
