@@ -18,6 +18,7 @@ import Foundation
     let disk = StorageUsage(total: 100, available: 75)
     precondition(disk?.used == 25 && disk?.fraction == 0.25)
     try checkBatteryUsage()
+    try checkBatteryTrends()
     try checkInsights()
     try checkHeat()
     checkTaskActivity()

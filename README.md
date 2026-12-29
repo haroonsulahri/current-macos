@@ -52,6 +52,16 @@ Keep build and backup copies zipped. Extracting an extra `.app` in another folde
 - **Startup manager** reads a snapshot of login and background registrations on request. Toggle Current directly or open macOS Login Items to review and change other apps.
 - **Preferences** lets you choose CPU, memory, CPU temperature, free storage, battery and transfer speeds for the menu bar. Turn them all off for the icon alone.
 
+## Battery estimates in the latest source
+
+Open **Battery health** to see the expected awake time from a full charge. The forecast averages up to five recent measured cycles. Before the first one, it extrapolates only after 20% used and 30 monitored minutes. The separate remaining-time estimate comes from macOS.
+
+- **Runtime averages** use the last 5, 10 and 30 complete cycles. Each cycle adds up to 100% used across unplugged sessions. The trend compares the latest five with the preceding five. Different workloads can change runtime independently of battery health.
+- **Light, normal and heavy use** estimate full runtime from the 80th, 50th and 20th percentiles of the duration of uninterrupted 10% drops, multiplied by ten. Current needs at least ten such observations. These describe your own usage patterns.
+- **Charging averages** require continuous observation of 20–80% or 0–100%. Missing readings, sleep, charging holds or gaps over 30 seconds can interrupt a measurement. A full-range average may stay empty. There is no need to intentionally discharge your Mac.
+
+These additions are in the source checkout. Earlier versions retain only the last complete cycle. Clear History resets the estimates.
+
 ## Tour
 
 | Start with a question | Where to look |

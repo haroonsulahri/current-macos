@@ -30,14 +30,21 @@ struct BatteryUsage: Codable {
   var previous: BatteryTotals?
   var cycle = BatteryTotals()
   var completed: BatteryTotals?
+  var trends: BatteryTrends?
   var low: Double?
   var last: Date?
   var uptime: Double?
   var draw: Double?
 
   mutating func record(_ r: Reading, now: Double = ProcessInfo.processInfo.systemUptime) {
-    guard !r.charge.isEmpty, (0...100).contains(r.battery) else { return }
+    if trends == nil { trends = BatteryTrends(previous: completed) }
+    guard !r.charge.isEmpty, (0...100).contains(r.battery) else {
+      trends?.interrupt()
+      last = nil
+      return
+    }
     guard r.charge == "Discharging" else {
+      trends?.observePower(r, now: now)
       if let session, session.seconds > 0 { previous = session }
       session = nil
       last = nil
@@ -53,24 +60,28 @@ struct BatteryUsage: Codable {
     }
     if session == nil { session = BatteryTotals() }
     guard let last, let uptime, let baseline = low else {
+      trends?.interrupt()
       low = r.battery
       return
     }
     let dt = r.sampled.timeIntervalSince(last)
     // Ignore sleep, clock adjustments and gaps in monitoring. Never count a
     // bounce in the reported charge twice within a continuous interval.
-    guard dt > 0, dt <= 30, now > uptime, abs(now - uptime - dt) < 1 else {
+    guard Self.continuous(dt, now - uptime), baseline - r.battery <= 3 else {
+      trends?.interrupt()
       low = r.battery
       return
     }
     let drop = max(0, baseline - r.battery)
     low = min(baseline, r.battery)
+    trends?.observeDrop(from: baseline, to: r.battery, at: r.sampled, dt: dt)
     let watts = draw.flatMap { old in r.discharge.map { (old + $0) / 2 } }
     session?.add(seconds: dt, drop: drop, watts: watts)
     let remaining = 100 - cycle.used
     if drop >= remaining && drop > 0 {
       let part = dt * remaining / drop
       cycle.add(seconds: part, drop: remaining, watts: watts)
+      trends?.finishCycle(cycle.seconds)
       completed = cycle
       cycle = BatteryTotals()
       cycle.add(seconds: dt - part, drop: drop - remaining, watts: watts)

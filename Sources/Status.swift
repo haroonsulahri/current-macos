@@ -135,6 +135,7 @@ struct StatusPanel: View {
             Text(
               "Charge shows how full your battery is now. Maximum capacity compares a full charge with the battery when new. Health readings come from macOS and refresh every six hours."
             ).foregroundStyle(.secondary)
+            BatteryTrendsCard(usage: model.insights.timeline.batteryUsage ?? BatteryUsage())
             box("Charging insights", "bolt.circle", chargeHint(r), .green)
             HStack {
               Button("Battery history") {
