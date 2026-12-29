@@ -5,7 +5,7 @@ cd "${0:A:h:h}"
 mkdir -p dist
 work=$(mktemp -d "$PWD/dist/quick-start.XXXXXXXX")
 trap 'if [[ -d "$work" ]]; then /bin/rm -r -- "$work"; fi' EXIT
-root=Current-2.2.0
+root=Current-2.3.0
 git archive --prefix="$root/" HEAD Sources Art/icon.swift build.sh LICENSE Packaging/update-public.key |
   tar -xf - -C "$work"
 cp install.sh "$work/$root/"

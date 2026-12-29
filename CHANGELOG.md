@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.3.0 — Battery forecasts and charging history
+
+- Estimate full-charge runtime from your recent usage and compare light, normal and heavy workloads.
+- Track averages over 5, 10 and 30 measured cycles. Compare the latest five with the previous five.
+- Measure 20–80% and 0–100% charging times from uninterrupted observations.
+- Preserve the last completed cycle from 2.2.0. Keep summaries local and remove them through Clear History.
+
 ## 2.2.0 — Storage, traffic and startup tools
 
 - Review free disk space and scan a folder on demand to find its largest files.

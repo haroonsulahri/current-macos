@@ -3,7 +3,7 @@
   <h1>Current for Mac</h1>
   <p><strong>See what’s running on your Mac and what it’s using, all in one place.</strong></p>
   <p>macOS 26+ &nbsp; · &nbsp; Native SwiftUI &nbsp; · &nbsp; No third-party dependencies &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
-  <p><a href="https://haroone.com/apps/current">Website</a> &nbsp; · &nbsp; <a href="https://github.com/haroonsulahri/current-macos/releases/tag/v2.2.0">Release 2.2.0</a> &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#tour">Tour</a> &nbsp; · &nbsp; <a href="SECURITY.md">Privacy &amp; safety</a> &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
+  <p><a href="https://haroone.com/apps/current">Website</a> &nbsp; · &nbsp; <a href="https://github.com/haroonsulahri/current-macos/releases/tag/v2.3.0">Release 2.3.0</a> &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#tour">Tour</a> &nbsp; · &nbsp; <a href="SECURITY.md">Privacy &amp; safety</a> &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
 </div>
 
 **[Watch the 30-second tour](https://haroone.com/apps/current)** · [Download the captioned MP4](https://github.com/haroonsulahri/current-macos/raw/refs/heads/main/Art/Current-Demo.mp4?download=1) · Illustrated with sample data
@@ -16,23 +16,23 @@ Look back at recent activity or turn on alerts for sustained heavy use, low batt
 
 ## Installation
 
-**[Download Current 2.2.0 Setup ZIP](https://github.com/haroonsulahri/current-macos/releases/download/v2.2.0/Current-2.2.0-Setup.zip)**
+**[Download Current 2.3.0 Setup ZIP](https://github.com/haroonsulahri/current-macos/releases/download/v2.3.0/Current-2.3.0-Setup.zip)**
 
 Requires macOS 26 or later and Apple Command Line Tools with the macOS 26 SDK or newer. Tested on Apple silicon. This kit builds the app locally. It includes the release source needed for the build and a [setup script](https://github.com/haroonsulahri/current-macos/blob/main/install.sh). No Homebrew, GitHub account or sudo required.
 
-1. Unzip **Current-2.2.0-Setup.zip** in Downloads. Keep the folder named `Current-2.2.0`.
+1. Unzip **Current-2.3.0-Setup.zip** in Downloads. Keep the folder named `Current-2.3.0`.
 2. Open Terminal with Spotlight. Paste the line below and press Return.
 3. When setup finishes, open **Current** from Spotlight or `~/Applications`.
 
 ```sh
-/bin/zsh -f ~/Downloads/Current-2.2.0/install.sh
+/bin/zsh -f ~/Downloads/Current-2.3.0/install.sh
 ```
 
 **Missing developer tools?** Run `xcode-select --install`, finish Apple’s installer and repeat step 2. If you saved the folder elsewhere, type `/bin/zsh -f ` with a trailing space, drag `install.sh` into Terminal and press Return.
 
 **Already installed?** Setup never replaces an existing copy. Quit Current, compress the installed app in Finder for a backup, then move the old app to Trash before upgrading. To uninstall, quit Current and move the app to the Trash. Use Clear History first to remove stored measurements.
 
-[SHA-256 checksum](https://github.com/haroonsulahri/current-macos/releases/download/v2.2.0/Current-2.2.0-Setup.zip.sha256) · [Full source](https://github.com/haroonsulahri/current-macos/tree/v2.2.0)
+[SHA-256 checksum](https://github.com/haroonsulahri/current-macos/releases/download/v2.3.0/Current-2.3.0-Setup.zip.sha256) · [Full source](https://github.com/haroonsulahri/current-macos/tree/v2.3.0)
 
 ### Manual build
 
@@ -40,7 +40,19 @@ To build without the setup script, use a checkout of this branch and run `./buil
 
 Keep build and backup copies zipped. Extracting an extra `.app` in another folder can create a second Spotlight result.
 
-## New in 2.2.0
+## New in 2.3.0 · Battery estimates
+
+[![Full-charge runtime, cycle trend and charging times with sample data](Art/BatteryTrends.png)](Art/BatteryTrends.png)
+
+Open **Battery health** to see the expected awake time from a full charge. The forecast averages up to five recent measured cycles. Before the first one, it extrapolates only after 20% used and 30 monitored minutes. The separate remaining-time estimate comes from macOS.
+
+- **Runtime averages** use the last 5, 10 and 30 complete cycles. Each cycle adds up to 100% used across unplugged sessions. The trend compares the latest five with the preceding five. Different workloads can change runtime independently of battery health.
+- **Light, normal and heavy use** estimate full runtime from the 80th, 50th and 20th percentiles of the duration of uninterrupted 10% drops, multiplied by ten. Current needs at least ten such observations. These describe your own usage patterns.
+- **Charging averages** require continuous observation of 20–80% or 0–100%. Missing readings, sleep, charging holds or gaps over 30 seconds can interrupt a measurement. A full-range average may stay empty. There is no need to intentionally discharge your Mac.
+
+Upgrading preserves the last measured cycle from 2.2.0. Clear History resets these estimates.
+
+## Monitoring tools
 
 | Smart insights | Internet usage |
 | --- | --- |
@@ -51,16 +63,6 @@ Keep build and backup copies zipped. Extracting an extra `.app` in another folde
 - **Internet usage** estimates downloads and uploads by app for today, this week and this month. Tracking is off by default. Totals cover observed external transfers while Current runs, can include LAN and VPN traffic, and pause when localhost is included. Short connections and sleep can leave gaps.
 - **Startup manager** reads a snapshot of login and background registrations on request. Toggle Current directly or open macOS Login Items to review and change other apps.
 - **Preferences** lets you choose CPU, memory, CPU temperature, free storage, battery and transfer speeds for the menu bar. Turn them all off for the icon alone.
-
-## Battery estimates in the latest source
-
-Open **Battery health** to see the expected awake time from a full charge. The forecast averages up to five recent measured cycles. Before the first one, it extrapolates only after 20% used and 30 monitored minutes. The separate remaining-time estimate comes from macOS.
-
-- **Runtime averages** use the last 5, 10 and 30 complete cycles. Each cycle adds up to 100% used across unplugged sessions. The trend compares the latest five with the preceding five. Different workloads can change runtime independently of battery health.
-- **Light, normal and heavy use** estimate full runtime from the 80th, 50th and 20th percentiles of the duration of uninterrupted 10% drops, multiplied by ten. Current needs at least ten such observations. These describe your own usage patterns.
-- **Charging averages** require continuous observation of 20–80% or 0–100%. Missing readings, sleep, charging holds or gaps over 30 seconds can interrupt a measurement. A full-range average may stay empty. There is no need to intentionally discharge your Mac.
-
-These additions are in the source checkout. Earlier versions retain only the last complete cycle. Clear History resets the estimates.
 
 ## Tour
 

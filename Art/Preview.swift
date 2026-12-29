@@ -75,7 +75,17 @@ import SwiftUI
       cycle: BatteryTotals(seconds: 12600, used: 38),
       completed: BatteryTotals(seconds: 30000, used: 100, wattSeconds: 360000, measured: 30000))
     model.scope = 11
-    try render(Dashboard(m: model).frame(width: 1160, height: 990), "Battery", dark: false)
+    var trends = BatteryTrends()
+    trends.cycles = [20940, 21840, 20220, 22620, 22380, 24000, 22500, 23700, 25800, 30000]
+    trends.blocks = [1140, 1350, 1620, 2040, 2160, 2400, 2700, 2940, 3300, 3540, 3780]
+    trends.fullCharges = [8280, 8520]
+    trends.middleCharges = [3000, 3180, 3180]
+    model.insights.timeline.batteryUsage?.trends = trends
+    try render(Dashboard(m: model).frame(width: 1160, height: 1700), "Battery", dark: false)
+    let card = BatteryTrendsCard(usage: model.insights.timeline.batteryUsage!)
+      .frame(width: 790).fixedSize(horizontal: false, vertical: true)
+    try render(card, "BatteryTrends", dark: true)
+    try render(card, "BatteryTrendsLight", dark: false)
     model.scope = 10
     try render(Dashboard(m: model).frame(width: 1160, height: 760), "Diagnostics", dark: false)
     model.insights.trackTraffic = true
