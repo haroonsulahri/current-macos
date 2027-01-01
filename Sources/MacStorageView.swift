@@ -43,7 +43,7 @@ struct StorageCenter: View {
               }.buttonStyle(.borderedProminent)
             }
           }
-          StorageMeter(usage: usage)
+          StorageMeter(usage: usage, compact: true)
           Text(
             verify
               ? "Also compares local files of 1 MB or more in Downloads, Desktop, Documents and Projects. Reads up to 4 GB. No files are removed."
