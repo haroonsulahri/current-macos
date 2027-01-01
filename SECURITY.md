@@ -10,7 +10,7 @@ Current stores aggregate readings and generic alert descriptions in `~/Library/A
 
 Internet usage tracking is optional and off by default. When enabled, Current saves daily app or process names and transfer totals in a separate `history.json.traffic` file beside the aggregate history. It retains up to 31 calendar days while running. It combines matching names and groups additional names after 256 per day under Other processes. It does not store destinations or browsing history. Turning tracking off pauses collection. Clear totals or Clear History removes the saved totals.
 
-Storage analyzer reads folder metadata on request. It does not read file contents or save scan results. Startup manager reads a local macOS registration snapshot on request and keeps it in memory. Registration does not establish that a process is running. Use System Settings to confirm the current status.
+Storage scans run on demand and keep results in memory. The default scan reads metadata. Selecting **Check duplicates** also reads local file contents in Downloads, Desktop, Documents and Projects. Comparison uses 128 KiB chunks and stops at 4 GB of reads, 5,000 comparisons or 100 matches, with at most 20,000 candidate paths. The overview skips symbolic links, other volumes and dataless entries, and limits traversal to 64 levels and 100,000 entries per location (500,000 for projects, apps and user caches). Current never uploads, moves or deletes scanned files. macOS may request folder access. Denying access leaves the results partial. Startup manager reads a local macOS registration snapshot on request and keeps it in memory. Registration does not establish that a process is running. Use System Settings to confirm the current status.
 
 ## Process controls
 

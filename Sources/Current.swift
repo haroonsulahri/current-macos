@@ -585,7 +585,7 @@ struct Dashboard: View {
     HStack(spacing: 0) {
       sidebar
       if m.scope == 12 {
-        DiskPanel(usage: m.data.storage)
+        StorageCenter(usage: m.data.storage)
       } else if m.scope == 13 {
         TrafficPanel(model: m, store: m.insights)
       } else if m.scope == 14 {
@@ -625,7 +625,12 @@ struct Dashboard: View {
             }.buttonStyle(.glass).help("Refresh now")
           }
           Overview(m: m)
-          StorageMeter(usage: m.data.storage)
+          Button {
+            m.query = ""
+            m.scope = 12
+          } label: {
+            StorageMeter(usage: m.data.storage)
+          }.buttonStyle(.plain).help("Explore storage by file type and review older files")
           VStack(spacing: 0) {
             HStack(spacing: 7) {
               Text(grouped ? "App or project" : "Task").frame(

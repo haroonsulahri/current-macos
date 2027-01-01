@@ -9,6 +9,7 @@ import Foundation
     }
     try checkProduction()
     try checkFeatures()
+    try checkMacStorage()
     checkBatteryETA()
     precondition(StorageUsage(total: 0, available: 0) == nil)
     precondition(StorageUsage(total: 10, available: -1) == nil)

@@ -1,10 +1,73 @@
 import SwiftUI
 
+enum StorageKind: String, CaseIterable {
+  case apps = "Apps"
+  case video = "Videos"
+  case pictures = "Images"
+  case audio = "Audio"
+  case archives = "Archives"
+  case installers = "Installers & disk images"
+  case documents = "Documents"
+  case other = "Other files"
+
+  static func classify(_ ext: String) -> Self {
+    switch ext.lowercased() {
+    case "mov", "mp4", "webm", "m4v", "avi", "mkv", "mpeg": return .video
+    case "jpg", "jpeg", "png", "gif", "heic", "webp", "tiff", "svg", "dng", "psd": return .pictures
+    case "mp3", "m4a", "wav", "aac", "flac", "aiff": return .audio
+    case "zip", "7z", "rar", "tar", "gz", "xz", "bz2", "tgz": return .archives
+    case "dmg", "pkg", "iso", "mpkg": return .installers
+    case "pdf", "pages", "numbers", "key", "doc", "docx", "pptx", "xlsx", "csv", "txt", "md", "rtf":
+      return .documents
+    default: return .other
+    }
+  }
+
+  var tint: Color {
+    switch self {
+    case .apps: .indigo
+    case .video: .pink
+    case .pictures: .orange
+    case .audio: .purple
+    case .archives: .teal
+    case .installers: .blue
+    case .documents: .green
+    case .other: .gray
+    }
+  }
+}
+
 struct DiskReport {
+  struct Bucket {
+    var bytes: Int64 = 0
+    var count = 0
+    var largest = [Item]()
+    mutating func add(_ item: Item) {
+      bytes += item.bytes
+      count += 1
+      DiskReport.rank(item, in: &largest)
+    }
+  }
+  var categories = [StorageKind: Bucket]()
+  var review = Bucket()
+  var kinds: [StorageKind] {
+    categories.keys.sorted {
+      let a = categories[$0]?.bytes ?? 0
+      let b = categories[$1]?.bytes ?? 0
+      return a == b ? $0.rawValue < $1.rawValue : a > b
+    }
+  }
+  private static func rank(_ item: Item, in list: inout [Item]) {
+    guard list.count < 30 || item.bytes > (list.last?.bytes ?? 0) else { return }
+    list.insert(item, at: list.firstIndex { $0.bytes < item.bytes } ?? list.count)
+    if list.count > 30 { list.removeLast() }
+  }
+
   struct Item: Identifiable {
     let id: URL
     var bytes: Int64
     let directory: Bool
+    var modified: Date? = nil
   }
   var entries = [Item]()
   var largest = [Item]()
@@ -32,6 +95,10 @@ struct DiskReport {
           return true
         })
     else { throw CocoaError(.fileReadNoPermission) }
+    let cutoff = Date().addingTimeInterval(-30 * 86400)
+    let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+    var appLevel: Int? =
+      root.pathComponents.contains { $0.lowercased().hasSuffix(".app") } ? 0 : nil
     var count = 0
     var parent: URL?
     for case let file as URL in walk {
@@ -57,6 +124,10 @@ struct DiskReport {
         parent = file
         top[file] = Item(id: file, bytes: 0, directory: info.isDirectory == true)
       }
+      if let level = appLevel, walk.level <= level { appLevel = nil }
+      if info.isDirectory == true, appLevel == nil, file.pathExtension.lowercased() == "app" {
+        appLevel = walk.level
+      }
       guard info.isRegularFile == true, let parent else { continue }
       guard let size = info.fileSize else {
         omitted += 1
@@ -66,10 +137,20 @@ struct DiskReport {
       report.bytes += amount
       report.files += 1
       top[parent]?.bytes += amount
-      if report.largest.count < 30 || amount > (report.largest.last?.bytes ?? 0) {
-        report.largest.append(Item(id: file, bytes: amount, directory: false))
-        report.largest.sort { $0.bytes > $1.bytes }
-        if report.largest.count > 30 { report.largest.removeLast() }
+      let item = Item(id: file, bytes: amount, directory: false)
+      rank(item, in: &report.largest)
+      let kind: StorageKind = appLevel == nil ? .classify(file.pathExtension) : .apps
+      report.categories[kind, default: Bucket()].add(item)
+      if kind != .apps, amount > 0,
+        kind == .installers || kind == .archives
+          || (amount >= 500_000_000 && file.deletingLastPathComponent() == downloads),
+        let date = try? file.resourceValues(forKeys: [.contentModificationDateKey])
+          .contentModificationDate,
+        date <= cutoff
+      {
+        var candidate = item
+        candidate.modified = date
+        report.review.add(candidate)
       }
     }
     report.entries = top.values.sorted { $0.bytes > $1.bytes }
@@ -84,7 +165,14 @@ struct DiskPanel: View {
   @State private var report: DiskReport?
   @State private var issue = ""
   @State private var scanning = false
-  @State private var filesOnly = false
+  private enum Page: String, CaseIterable {
+    case overview = "Overview"
+    case folders = "Top level"
+    case files = "Largest files"
+    case review = "Review"
+  }
+  @State private var page = Page.overview
+  @State private var selected: StorageKind?
   @State private var generation = UUID()
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
@@ -100,6 +188,10 @@ struct DiskPanel: View {
           }
         } else {
           if folder != nil { Button("Rescan") { start(folder) } }
+          Button("Home") { start(FileManager.default.homeDirectoryForCurrentUser) }
+          Button("Downloads") {
+            start(FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first)
+          }
           Button("Applications") { start(URL(fileURLWithPath: "/Applications", isDirectory: true)) }
           Button("Choose folder…") {
             let panel = NSOpenPanel()
@@ -120,10 +212,9 @@ struct DiskPanel: View {
         HStack {
           Text("\(report.files) files · " + Transfer.label(Double(report.bytes))).font(.headline)
           Spacer()
-          Picker("View", selection: $filesOnly) {
-            Text("Top level").tag(false)
-            Text("Largest files").tag(true)
-          }.pickerStyle(.segmented).labelsHidden().frame(width: 250)
+          Picker("View", selection: $page) {
+            ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+          }.pickerStyle(.segmented).labelsHidden().frame(width: 390)
         }
         if report.skipped > 0 || report.limited {
           Text(
@@ -133,12 +224,34 @@ struct DiskPanel: View {
                 : "Some links, mounted volumes or restricted files were skipped.")
           ).foregroundStyle(.orange)
         }
-        let rows = filesOnly ? report.largest : report.entries
-        if rows.isEmpty {
-          ContentUnavailableView("No items found", systemImage: "folder")
-        } else {
-          ScrollView {
-            LazyVStack(spacing: 8) {
+        let rows = rowsForPage(report)
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 8) {
+            if page == .overview && selected == nil && report.files > 0 {
+              breakdown(report)
+            } else {
+              if page == .overview, let selected {
+                Button("‹ All categories") { self.selected = nil }
+                Text(
+                  selected == .apps
+                    ? "Largest files inside apps · Keep app contents intact"
+                    : "\(selected.rawValue) · Up to 30 largest files"
+                ).font(.headline)
+              }
+              if page == .review {
+                Text(
+                  "\(report.review.count) to review · "
+                    + Transfer.label(Double(report.review.bytes))
+                ).font(.headline)
+                Text(
+                  "Last modified 30+ days ago · Installers, disk images, archives and large downloads (500 MB+). Showing up to 30. Check for backups and originals in Finder."
+                ).foregroundStyle(.secondary)
+              }
+              if rows.isEmpty {
+                ContentUnavailableView(
+                  page == .review ? "No matches in scanned files" : "No files found",
+                  systemImage: "folder")
+              }
               ForEach(rows) { item in
                 HStack(spacing: 14) {
                   Image(systemName: item.directory ? "folder.fill" : "doc.fill").foregroundStyle(
@@ -149,8 +262,11 @@ struct DiskPanel: View {
                     ProgressView(value: Double(item.bytes) / Double(max(report.bytes, 1))).tint(
                       .indigo)
                   }
+                  if let modified = item.modified {
+                    Text(modified, style: .date).foregroundStyle(.secondary).help("Last modified")
+                  }
                   Text(Transfer.label(Double(item.bytes))).monospacedDigit()
-                  if item.directory && item.id.pathExtension != "app" {
+                  if item.directory && item.id.pathExtension.lowercased() != "app" {
                     Button("Scan") { start(item.id) }
                   }
                   Button {
@@ -168,7 +284,7 @@ struct DiskPanel: View {
           scanning ? "Measuring folder sizes…" : "Find what takes up space",
           systemImage: "externaldrive",
           description: Text(
-            "Choose a folder to see its contents by size and up to 30 largest files. Nothing is deleted or saved."
+            "Scan Home for a breakdown by file type, or choose a smaller folder. Review older files in Downloads. Nothing is deleted or saved."
           ))
       }
       Text(
@@ -187,12 +303,56 @@ struct DiskPanel: View {
       }
     }
   }
+  private func rowsForPage(_ data: DiskReport) -> [DiskReport.Item] {
+    switch page {
+    case .overview: return selected.flatMap { data.categories[$0]?.largest } ?? []
+    case .folders: return data.entries
+    case .files: return data.largest
+    case .review: return data.review.largest
+    }
+  }
+
+  @ViewBuilder private func breakdown(_ data: DiskReport) -> some View {
+    Text("What’s taking up space in this scan?").font(.headline)
+    GeometryReader { proxy in
+      HStack(spacing: 0) {
+        ForEach(data.kinds, id: \.self) { kind in
+          let size = data.categories[kind]?.bytes ?? 0
+          kind.tint.frame(width: proxy.size.width * Double(size) / Double(max(1, data.bytes)))
+        }
+      }.clipShape(Capsule())
+    }.frame(height: 14).accessibilityHidden(true)
+    ForEach(data.kinds, id: \.self) { kind in
+      if let group = data.categories[kind] {
+        Button {
+          selected = kind
+        } label: {
+          HStack(spacing: 12) {
+            Circle().fill(kind.tint).frame(width: 12, height: 12)
+            Text(kind.rawValue).fontWeight(.medium)
+            Text("\(group.count) files").foregroundStyle(.secondary)
+            Spacer()
+            Text(
+              Double(group.bytes) / Double(max(1, data.bytes)),
+              format: .percent.precision(.fractionLength(1))
+            ).foregroundStyle(.secondary)
+            Text(Transfer.label(Double(group.bytes))).frame(minWidth: 98, alignment: .trailing)
+            Image(systemName: "chevron.right").foregroundStyle(.secondary)
+          }.monospacedDigit().padding(12).background(
+            .background.opacity(0.75), in: .rect(cornerRadius: 14)
+          ).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+      }
+    }
+  }
+
   func start(_ url: URL?) {
     guard let url else { return }
     folder = url
     report = nil
     issue = ""
-    filesOnly = false
+    page = .overview
+    selected = nil
     scanning = true
     generation = UUID()
   }

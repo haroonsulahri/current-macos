@@ -18,6 +18,28 @@ func checkFeatures() throws {
     disk.largest.count == 30 && disk.largest.first?.bytes == 40 && disk.entries.first?.bytes == 820)
   let small = try DiskReport.scan(root, limit: 3)
   precondition(small.limited)
+  precondition(disk.categories[.apps]?.bytes == 820)
+  precondition(disk.categories[.apps]?.largest.count == 30)
+  let old = Date().addingTimeInterval(-31 * 86400)
+  for (name, size) in [
+    ("old.ZIP", 17), ("recent.pkg", 35), ("clip.MOV", 29),
+    ("keep.pdf", 27), ("Example.app/internal.zip", 18), ("empty.dmg", 0),
+  ] {
+    let url = root.appendingPathComponent(name)
+    try Data(repeating: 1, count: size).write(to: url)
+    if name != "recent.pkg" {
+      try fm.setAttributes([.modificationDate: old], ofItemAtPath: url.path)
+    }
+  }
+  let grouped = try DiskReport.scan(root)
+  precondition(grouped.categories.values.reduce(0) { $0 + $1.bytes } == grouped.bytes)
+  precondition(grouped.categories.values.reduce(0) { $0 + $1.count } == grouped.files)
+  precondition(grouped.kinds.first == .apps && grouped.categories[.apps]?.bytes == 838)
+  precondition(grouped.categories[.video]?.bytes == 29)
+  precondition(grouped.review.count == 1 && grouped.review.bytes == 17)
+  precondition(grouped.review.largest.first?.id.lastPathComponent == "old.ZIP")
+  let empty = try DiskReport.scan(root, limit: 0)
+  precondition(empty.limited && empty.kinds.isEmpty && empty.review.count == 0)
   let items = StartupEntry.parse(
     """
     Records for UID 501 : sample

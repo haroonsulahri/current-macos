@@ -59,7 +59,9 @@ Upgrading preserves the last measured cycle from 2.2.0. Clear History resets the
 | [![Resource advice with sample readings](Art/Diagnostics.png)](Art/Diagnostics.png) | [![Daily transfer totals with sample data](Art/Traffic.png)](Art/Traffic.png) |
 
 - **Smart insights** highlights app memory use, busy transfers, recent CPU spikes and low disk space. Select a finding to investigate it.
-- **Storage analyzer** shows used and available startup disk space. Choose a folder to rank its contents or reveal the 30 largest files in Finder. Scans use logical sizes, skip links and stop at 200,000 entries or 10,000 top-level items. Shared and cloud files can differ from actual disk usage.
+- **Mac Storage Overview** opens from the dashboard storage bar or Storage analyzer. Select **Scan Mac** to measure common folders on your startup disk. Expand a category to find the five largest subfolders per location, including individual Lima machines and project folders. **Review** offers suggestions for caches, developer tools, backups and installers in Downloads last modified at least 30 days ago. Current only reveals items in Finder.
+- **Check duplicates** optionally compares same-size local files of at least 1 MB across Downloads, Desktop, Documents and Projects. Matches require equal bytes. Compare both paths before making any changes. Identical files can serve different purposes.
+- **Folder analyzer** scans Home, Downloads, Applications or a folder you choose. Overview groups scanned files by extension and counts app contents under Apps. Select a category to see up to 30 of its largest files. Review highlights nonempty archives, installers, disk images and large files (500 MB or more directly in Downloads) last modified at least 30 days ago. These are suggestions to check in Finder. Current never deletes files. Scans use logical sizes, skip links and stop at 200,000 entries or 10,000 top-level items. Shared and cloud files can differ from actual disk usage.
 - **Internet usage** estimates downloads and uploads by app for today, this week and this month. Tracking is off by default. Totals cover observed external transfers while Current runs, can include LAN and VPN traffic, and pause when localhost is included. Short connections and sleep can leave gaps.
 - **Startup manager** reads a snapshot of login and background registrations on request. Toggle Current directly or open macOS Login Items to review and change other apps.
 - **Preferences** lets you choose CPU, memory, CPU temperature, free storage, battery and transfer speeds for the menu bar. Turn them all off for the icon alone.
@@ -70,6 +72,7 @@ Upgrading preserves the last measured cycle from 2.2.0. Clear History resets the
 | --- | --- |
 | What’s slowing down my Mac? | Open **All tasks** and sort by CPU or memory to see what’s using the most right now. |
 | Which apps are sending or receiving data? | Open **Network activity** and compare download and upload rates. |
+| What’s using my disk? | Scan Mac estimates allocated sizes. Gray covers unmeasured space including system data and snapshots. Shared blocks can be counted twice. Partial results indicate scan limits or inaccessible items. |
 | How much storage is left? | The dashboard and menu bar show used, available and total startup disk space. Available space excludes storage macOS may reclaim later. |
 | Why does one app have so many processes? | **App groups** combines helpers and shows their individual contributions. Shared memory can appear in more than one process. |
 | When did the spike begin? | **History** keeps 24 hours of minute averages and peaks. **Task history** keeps up to five minutes in memory. |
